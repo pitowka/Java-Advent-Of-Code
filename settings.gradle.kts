@@ -1,0 +1,1 @@
+rootProject.name = "Java-Advent-Of-Code"
