@@ -8,8 +8,8 @@ public interface Day {
         IO.println(part2(input()));
     }
 
-    String part1(Stream<String> input);
-    String part2(Stream<String> input);
+    Integer part1(Stream<String> input);
+    Integer part2(Stream<String> input);
 
     Stream<String> input();
 }

@@ -5,23 +5,24 @@ import aoc.ResourceLines;
 
 import java.util.Comparator;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Day1 implements Day {
     @Override
-    public String part1(Stream<String> input) {
-        return "%s".formatted(sortStats(input, Map.Entry.<Integer, Long>comparingByValue().reversed()));
+    public Integer part1(Stream<String> input) {
+        return sortStats(input, Map.Entry.<Integer, Long>comparingByValue().reversed());
     }
 
     @Override
-    public String part2(Stream<String> input) {
-        return "%s".formatted(sortStats(input, Map.Entry.comparingByValue()));
+    public Integer part2(Stream<String> input) {
+        return sortStats(input, Map.Entry.comparingByValue());
     }
 
     private Integer sortStats(Stream<String> input, Comparator<Map.Entry<Integer, Long>> entryComparator){
         return input.map(Integer::parseInt)
-            .collect(Collectors.groupingBy(n -> n, Collectors.counting()))
+            .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
             .entrySet().stream()
             .sorted(entryComparator)
             .map(Map.Entry::getKey)
