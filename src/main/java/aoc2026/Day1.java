@@ -9,7 +9,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class Day1 implements Day {
+class Day1 implements Day {
     @Override
     public Integer part1(Stream<String> input) {
         return sortStats(input, Map.Entry.<Integer, Long>comparingByValue().reversed());
@@ -31,7 +31,7 @@ public class Day1 implements Day {
     }
 
     @Override
-    public Stream<String> input() {
-        return ResourceLines.lines("/aoc2026/day1.txt");
+    public String inputClassPath() {
+        return "/aoc2026/day1.txt";
     }
 }

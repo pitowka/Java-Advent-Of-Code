@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Gatherers;
 import java.util.stream.Stream;
 
-public class Day2 implements Day {
+class Day2 implements Day {
     record Step(String color, int distance) {
         private static final String DISTANCES = "roygbv";
         public static Integer distance(String from, String to) {
@@ -54,7 +54,7 @@ public class Day2 implements Day {
     }
 
     @Override
-    public Stream<String> input() {
-        return ResourceLines.lines("/aoc2026/day2.txt");
+    public String inputClassPath() {
+        return "/aoc2026/day2.txt";
     }
 }

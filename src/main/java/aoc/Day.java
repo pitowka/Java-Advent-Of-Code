@@ -11,5 +11,8 @@ public interface Day {
     Integer part1(Stream<String> input);
     Integer part2(Stream<String> input);
 
-    Stream<String> input();
+    String inputClassPath();
+    default Stream<String> input(){
+        return ResourceLines.lines(inputClassPath());
+    }
 }

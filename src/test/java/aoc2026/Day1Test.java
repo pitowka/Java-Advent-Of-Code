@@ -36,7 +36,7 @@ class Day1Test {
     @Test
     void part1() {
         Assertions.assertEquals(
-            "186276",
+            186276,
             new Day1().part1(ResourceLines.lines(
                 new ByteArrayInputStream(INPUT.getBytes(StandardCharsets.UTF_8))
             ))
@@ -46,7 +46,7 @@ class Day1Test {
     @Test
     void part2() {
         Assertions.assertEquals(
-            "193050",
+            193050,
             new Day1().part2(ResourceLines.lines(
                 new ByteArrayInputStream(INPUT.getBytes(StandardCharsets.UTF_8))
             ))
