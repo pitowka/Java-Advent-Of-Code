@@ -1,7 +1,6 @@
 package aoc2026;
 
 import aoc.Day;
-import aoc.ResourceLines;
 
 import java.util.Map;
 import java.util.function.Function;
