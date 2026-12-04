@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public class Day3 implements Day {
+class Day3 implements Day {
     record Point(Integer x, Integer y) {
         Integer maxIdx(){
             return Math.max(x, y);
