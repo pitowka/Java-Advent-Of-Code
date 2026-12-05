@@ -2,71 +2,82 @@ package aoc2026;
 
 import aoc.Day;
 
-import java.util.List;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Gatherers;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-
-// prepisat to na delenie po 1, po 2 a atd.
-// a pouzit Gatherers windowFixed
-// a napisat metodu, ktora porovna vsetky chunky ci su rovnake, resp. ze na danom indexe je len rovnake pismeno alebo ?
-
 class Day4 implements Day {
-    interface Generator{
-        List<String> BASE = List.of("r", "o", "y", "g", "b", "v");
-
-        static Stream<String> instructions(int maxLength){
-            return IntStream.rangeClosed(1, maxLength).boxed()
-                .flatMap(Generator::variations);
-        }
-
-        private static Stream<String> variations(int length){
-            if (length == 0) {
-                return Stream.of("");
-            }
-            return variations(length - 1)
-                .flatMap(prefix -> BASE.stream().map(c -> prefix + c));
-        }
-    }
-
     record BarCode(String code) {
-        boolean isValid(String instr){
-            String modInstr = modifiedInstr(instr);
-
-            return IntStream.range(0, code.length())
-                .allMatch(idx -> code.charAt(idx) == '?' || code.charAt(idx) == modInstr.charAt(idx));
-        }
-
-        public String modifiedInstr(String instr){
-            return Stream.generate(() -> instr)
-                .gather(Gatherers.scan(() -> "", (s1, s2) -> s1 + s2))
-                .dropWhile(s -> s.length() < code.length())
+        Integer shortestInstr(){
+            return IntStream.range(1, code.length() + 1).boxed()
+                .map(this::chunks)
+                .filter(this::allEqual)
                 .findFirst()
-                .map(s -> s.substring(0, code.length()))
+                .map(List::getFirst)
+                .map(String::length)
                 .orElseThrow();
         }
 
-        public String shortestInstr(){
-            return Generator.instructions(code.length())
-                .filter(this::isValid)
-                .findFirst()
-                .orElseThrow();
+        public List<String> chunks(Integer length){
+            return code.chars().boxed()
+                .map(Character::toString)
+                .gather(Gatherers.windowFixed(length))
+                .map(Collection::stream)
+                .map(s -> s.collect(Collectors.joining()))
+                .toList();
+        }
+
+        public boolean allEqual(List<String> chunks){
+            record Stats(Map<Integer, Set<Character>> stats){
+                Stats with(Stats other){
+                    return new Stats(
+                        Stream.concat(stats.entrySet().stream(), other.stats.entrySet().stream())
+                            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, Stats::union))
+                    );
+                }
+
+                private static Set<Character> union(Set<Character> a, Set<Character> b){
+                    return Stream.concat(a.stream(), b.stream()).collect(Collectors.toSet());
+                }
+
+                boolean allOk(){
+                    return stats.values().stream()
+                        .allMatch(s -> s.size() == 1 || s.size() == 2 && s.contains('?'));
+                }
+            }
+
+            record CharsAt(String chunk){
+                Stats stats(){
+                    return new Stats(
+                        IntStream.range(0, chunk.length()).boxed()
+                        .collect(Collectors.toMap(Function.identity(), c -> Set.of(chunk.charAt(c)))));
+                }
+            }
+
+            return chunks.stream()
+                .map(CharsAt::new)
+                .map(CharsAt::stats)
+                .reduce(Stats::with)
+                .map(Stats::allOk)
+                .orElseThrow()
+                ;
         }
     }
     
     @Override
     public Integer part1(Stream<String> input) {
         return input.map(BarCode::new)
-            .map(BarCode::shortestInstr)
-            .mapToInt(String::length)
-            .sum()
-            ;
+            .mapToInt(BarCode::shortestInstr)
+            .sum();
     }
 
     @Override
     public Integer part2(Stream<String> input) {
-        return 0;
+        return new BarCode(input.collect(Collectors.joining()))
+            .shortestInstr();
     }
 
     @Override
