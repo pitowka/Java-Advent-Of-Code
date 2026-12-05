@@ -2,71 +2,41 @@ package aoc2026;
 
 import aoc.Day;
 
-import java.util.*;
-import java.util.function.Function;
+import java.util.Arrays;
 import java.util.stream.Collectors;
-import java.util.stream.Gatherers;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 class Day4 implements Day {
     record BarCode(String code) {
         Integer shortestInstr(){
-            return IntStream.range(1, code.length() + 1).boxed()
-                .map(this::chunks)
-                .filter(this::allEqual)
+            return IntStream.rangeClosed(1, code.length())
+                .filter(this::hasPeriod)
                 .findFirst()
-                .map(List::getFirst)
-                .map(String::length)
                 .orElseThrow();
         }
 
-        public List<String> chunks(Integer length){
-            return code.chars().boxed()
-                .map(Character::toString)
-                .gather(Gatherers.windowFixed(length))
-                .map(Collection::stream)
-                .map(s -> s.collect(Collectors.joining()))
-                .toList();
-        }
+        // na kazdej pozicii mod length smie byt najviac jedno pismeno (okrem '?')
+        private boolean hasPeriod(int length){
+            char[] pattern = new char[length];
+            Arrays.fill(pattern, '?');
 
-        public boolean allEqual(List<String> chunks){
-            record Stats(Map<Integer, Set<Character>> stats){
-                Stats with(Stats other){
-                    return new Stats(
-                        Stream.concat(stats.entrySet().stream(), other.stats.entrySet().stream())
-                            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, Stats::union))
-                    );
+            for (int i = 0; i < code.length(); i++) {
+                char c = code.charAt(i);
+                if (c == '?') {
+                    continue;
                 }
-
-                private static Set<Character> union(Set<Character> a, Set<Character> b){
-                    return Stream.concat(a.stream(), b.stream()).collect(Collectors.toSet());
-                }
-
-                boolean allOk(){
-                    return stats.values().stream()
-                        .allMatch(s -> s.size() == 1 || s.size() == 2 && s.contains('?'));
+                char expected = pattern[i % length];
+                if (expected == '?') {
+                    pattern[i % length] = c;
+                } else if (expected != c) {
+                    return false;
                 }
             }
-
-            record CharsAt(String chunk){
-                Stats stats(){
-                    return new Stats(
-                        IntStream.range(0, chunk.length()).boxed()
-                        .collect(Collectors.toMap(Function.identity(), c -> Set.of(chunk.charAt(c)))));
-                }
-            }
-
-            return chunks.stream()
-                .map(CharsAt::new)
-                .map(CharsAt::stats)
-                .reduce(Stats::with)
-                .map(Stats::allOk)
-                .orElseThrow()
-                ;
+            return true;
         }
     }
-    
+
     @Override
     public Integer part1(Stream<String> input) {
         return input.map(BarCode::new)

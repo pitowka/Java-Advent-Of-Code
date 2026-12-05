@@ -20,10 +20,4 @@ class Day4Test {
                 "???"))
         );
     }
-
-    @Test
-    void f(){
-        new Day4.BarCode("12345").chunks(5)
-            .forEach(System.out::println);
-    }
 }
