@@ -37,12 +37,12 @@ class Day5Test {
             35332647,
             Day5.part2(
                 Set.of(
-                    new Day5.NumberPressed(9),
-                    new Day5.NumberMultiplied(9),
-                    new Day5.NumberDivided(2),
-                    new Day5.ChangeDigit(1, 9),
-                    new Day5.Oct(),
-                    new Day5.Backspace()
+                    new Day5.MaxLength(4, new Day5.NumberPressed(9)),
+                    new Day5.MaxLength(4, new Day5.NumberMultiplied(9)),
+                    new Day5.MaxLength(4, new Day5.NumberDivided(2)),
+                    new Day5.MaxLength(4, new Day5.ChangeDigit(1, 9)),
+                    new Day5.MaxLength(4, new Day5.Oct()),
+                    new Day5.MaxLength(4, new Day5.Backspace())
                 )
             ));
 

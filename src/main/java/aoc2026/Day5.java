@@ -1,7 +1,6 @@
 package aoc2026;
 
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Gatherers;
 import java.util.stream.Stream;
@@ -54,7 +53,19 @@ interface Day5 {
         }
     }
 
-    static Integer part1(Set<Command> commands) {
+    record MaxLength(Integer maxLength, Command command) implements Command{
+        @Override
+        public Integer command(Integer in) {
+            return Optional.of(command.command(in))
+                .filter(i -> i.toString().length() <= maxLength)
+                .orElse(in)
+                ;
+        }
+    }
+
+    @Deprecated
+    // prerobit na strom ako part2
+    static Integer part1(Collection<Command> commands) {
         Stream<List<Command>> commandsStream = Stream.iterate(
                 List.of(List.<Command>of()),                 // úroveň 0: prázdna variácia
                 level -> level.stream()
@@ -74,24 +85,32 @@ interface Day5 {
             ;
     }
 
-    static Integer part2(Set<Command> commands) {
-        Stream<List<Command>> commandsStream = Stream.iterate(
-                List.of(List.<Command>of()),                 // úroveň 0: prázdna variácia
-                level -> level.stream()
-                    .flatMap(prefix -> commands.stream()
-                        .map(c -> Stream.concat(prefix.stream(), Stream.of(c)).toList()))
-                    .toList())
-            .skip(1)              // preskočí prázdnu variáciu
-            .limit(5)     // dĺžky 1..maxLength
-            .flatMap(List::stream);
-
-        return commandsStream.map(l -> l.stream()
-                .gather(Gatherers.fold(() -> 0, (a, b) -> b.command(a))).findFirst().orElseThrow())
-            .collect(Collectors.toSet())
+    static Integer part2(Collection<Command> commands) {
+        return compute(
+                commands,
+                new HashSet<>(Set.of(0)),
+                Set.of(0))
             .stream()
             .mapToInt(Integer::intValue)
-            .sum()
-            ;
+            .sum();
+    }
+
+    static Set<Integer> compute(Collection<Command> commands, Set<Integer> tree, Set<Integer> from){
+        List<Integer> values = commands.stream()
+            .flatMap(c -> from.stream().map(c::command))
+            .toList();
+
+        Set<Integer> newValues = values.stream()
+            .filter(v -> !tree.contains(v))
+            .collect(Collectors.toSet());
+
+        tree.addAll(newValues);
+
+        if(!newValues.isEmpty()){
+            compute(commands, tree, newValues);
+        }
+
+        return tree;
     }
 
     static void main() {
@@ -109,6 +128,8 @@ interface Day5 {
         );
 
         IO.println(part1(commands));
-        IO.println(part2(commands));
+        IO.println(part2(commands.stream()
+            .<Command>map(c -> new MaxLength(4, c))
+            .toList()));
     }
 }
